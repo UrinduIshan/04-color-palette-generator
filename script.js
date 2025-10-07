@@ -1,25 +1,38 @@
 const generateBtn = document.getElementById("generate-btn");
-const paletteContainer = document.querySelector(".palette-container");
 
 generateBtn.addEventListener("click", generatePalette);
 
-paletteContainer.addEventListener("click", function(e) {
-    if (e.target.classList.contains("copy-btn")) {
-        const hexValue = e.target.previousElementSibling.textContent;
-        navigator.clipboard.writeText(hexValue).then(() => {
-            showCopySuccess(e.target, hexValue)
-        }).catch(err => {
-            console.error('Failed to copy: ', err);
-        });
-    } else if (e.target.classList.contains("color")) {
-        const hexValue = e.target.parentElement.querySelector(".hex-value").textContent;
-        navigator.clipboard.writeText(hexValue).then(() => {
-            showCopySuccess(e.target.nextElementSibling.querySelector(".copy-btn"), hexValue);
-        }).catch(err => {
-            console.error('Failed to copy: ', err);
-        });
-    }
+document.querySelectorAll('.color-box').forEach(item => {
+    item.addEventListener('click', async () => {
+
+        const hexSpan = item.querySelector('.hex-value');
+        const hexText = hexSpan.textContent;
+
+        try {
+            await navigator.clipboard.writeText(hexText);
+            console.log('Copied to clipboard:', hexText);
+        } catch (err) {
+            e.error('Clipboard write failed, fallback:', err);
+            return;
+        }
+        showCopySuccess(item);
+    });
 });
+
+function showCopySuccess(item) {
+    const copyIcon = item.querySelector('.copy-btn');
+
+    copyIcon.classList.remove("far", "fa-copy");
+    copyIcon.classList.add("fas", "fa-check");
+
+    copyIcon.style.color = "#48bb78";
+
+    setTimeout(() => {
+        copyIcon.classList.remove("fas", "fa-check");
+        copyIcon.classList.add("far", "fa-copy");
+        copyIcon.style.color = "";
+    }, 2000);
+}
 
 function generatePalette() {
 
@@ -49,18 +62,5 @@ function updatePaletteDisplay(colors) {
     });
 }
 
-function showCopySuccess(target, hexValue) {
-    console.log("Color copied to clipboard! Hex Value: " + hexValue);
-
-    target.classList.remove("far", "fa-copy");
-    target.classList.add("fas", "fa-check");
-    target.style.color = "#48bb78";
-
-    setTimeout(() => {
-        target.classList.remove("fas", "fa-check");
-        target.classList.add("far", "fa-copy");
-        target.style.color = "";
-    }, 2000);
-}
-
+generatePalette();
 
